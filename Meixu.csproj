@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>13</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>Meixu</AssemblyName>
+    <RootNamespace>Meixu</RootNamespace>
+    <Version>0.8.0</Version>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Sts2Dir Condition="'$(Sts2Dir)' == ''">D:\L\Game\Steam\steamapps\common\Slay the Spire 2</Sts2Dir>
+    <Sts2DataDir Condition="'$(Sts2DataDir)' == ''">$(Sts2Dir)\data_sts2_windows_x86_64</Sts2DataDir>
+    <RitsuLibDir Condition="'$(RitsuLibDir)' == '' and Exists('$(Sts2Dir)\mods\STS2-RitsuLib\RitsuLib.References.props')">$(Sts2Dir)\mods\STS2-RitsuLib</RitsuLibDir>
+    <RitsuLibDir Condition="'$(RitsuLibDir)' == ''">$(Sts2Dir)\..\..\workshop\content\2868840\3747602295</RitsuLibDir>
+    <RitsuLibReferenceTarget Condition="'$(RitsuLibReferenceTarget)' == ''">0.114.0</RitsuLibReferenceTarget>
+  </PropertyGroup>
+
+  <Import Project="$(RitsuLibDir)\RitsuLib.References.props" Condition="Exists('$(RitsuLibDir)\RitsuLib.References.props')" />
+
+  <ItemGroup>
+    <Compile Include="MeixuCode\**\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="sts2" HintPath="$(Sts2DataDir)\sts2.dll" Private="false" />
+    <Reference Include="GodotSharp" HintPath="$(Sts2DataDir)\GodotSharp.dll" Private="false" />
+    <Reference Include="System.IO.Hashing" HintPath="$(Sts2DataDir)\System.IO.Hashing.dll" Private="false" />
+  </ItemGroup>
+
+  <Target Name="ValidateMeixuDependencies" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(Sts2DataDir)\sts2.dll')" Text="STS2 data directory not found at $(Sts2DataDir)." />
+    <Error Condition="!Exists('$(RitsuLibDir)\RitsuLib.References.props')" Text="STS2-RitsuLib not found at $(RitsuLibDir)." />
+  </Target>
+</Project>

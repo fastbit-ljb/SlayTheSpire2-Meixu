@@ -1,0 +1,16 @@
+{
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.title": "Meixu",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.titleObject": "Meixu",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.description": "A white-haired traveling mage with crimson eyes.\nWeaves Rose and Gleam Runes into ordered spells.",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.pronounObject": "her",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.possessiveAdjective": "her",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.pronounPossessive": "hers",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.pronounSubject": "she",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.goldMonologue": "So many shiny coins for the satchel...",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.eventDeathPrevention": "Not yet... my familiar would scold me.",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.aromaPrinciple": "Roses and warm parchment...",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.cardsModifierTitle": "Meixu Cards",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.cardsModifierDescription": "Meixu cards will now appear in rewards and shops.",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.banter.alive.endTurnPing": "My grimoire is ready...",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.banter.dead.endTurnPing": "Keep the familiar safe for me..."
+}

@@ -1,0 +1,16 @@
+{
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.title": "玫叙",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.titleObject": "玫叙",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.description": "白发红瞳的旅途魔法师。\n以魔导书按序铭刻星蔷咏唱。",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.pronounObject": "她",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.possessiveAdjective": "她的",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.pronounPossessive": "她的",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.pronounSubject": "她",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.goldMonologue": "这么多亮闪闪的金币，小袋子快装不下啦……",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.eventDeathPrevention": "还不行……小使魔会生气的。",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.aromaPrinciple": "蔷薇与温热的羊皮纸……",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.cardsModifierTitle": "玫叙卡牌",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.cardsModifierDescription": "玫叙的卡牌现在会出现在奖励和商店中。",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.banter.alive.endTurnPing": "魔导书已经写好了……",
+  "MEIXU_CHARACTER_MEIXU_CHARACTER.banter.dead.endTurnPing": "替我照顾好小使魔……"
+}

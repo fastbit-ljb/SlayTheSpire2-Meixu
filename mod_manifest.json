@@ -1,0 +1,18 @@
+{
+  "id": "Meixu",
+  "pck_name": "Meixu",
+  "name": "Meixu / 玫叙",
+  "author": "User",
+  "description": "Playable traveling mage character Meixu (玫叙), featuring 96 custom-art cards (incl. 4 Event, 3 Token, 2 Ancient, 5 Multiplayer-only & Chain Lightning pack), 16 custom powers, 9 relics (+ 6 optional ARAM: Mayhem / HextechRunes soft-dependency runes), 3 potions, 4 exclusive Events, 4 in-wheel chibi multiplayer emotes, switchable Chibi & Spine 4.2 Witch combat rigs with live preview, rose-petal dissolution death VFX, 9 vanilla Ancient dialogues, animated campfire rig, character-select VFX, Arcana HUD & Grimoire badge, full Rare/Ancient spectacle VFX, and 6 BGM/SFX tracks.",
+  "version": "0.8.0",
+  "min_game_version": "0.114.0",
+  "has_pck": true,
+  "has_dll": true,
+  "affects_gameplay": true,
+  "dependencies": [
+    {
+      "id": "STS2-RitsuLib",
+      "min_version": "0.6.22"
+    }
+  ]
+}

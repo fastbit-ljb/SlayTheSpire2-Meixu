@@ -1,0 +1,8 @@
+{
+  "MEIXU_POTION_STARLIGHT_TONIC.title": "Starlight Tonic",
+  "MEIXU_POTION_STARLIGHT_TONIC.description": "Target player gains [blue]{Arcana}[/blue] Arcana and draws [blue]{Cards}[/blue] cards.",
+  "MEIXU_POTION_VENOM_ROSE_ELIXIR.title": "Venom Rose Elixir",
+  "MEIXU_POTION_VENOM_ROSE_ELIXIR.description": "Apply [blue]{PoisonPower}[/blue] [gold]Poison[/gold], [blue]{VulnerablePower}[/blue] [gold]Vulnerable[/gold], and [blue]{WeakPower}[/blue] [gold]Weak[/gold] to ALL enemies.",
+  "MEIXU_POTION_GRAND_ARCANA_DRAUGHT.title": "Grand Arcana Draught",
+  "MEIXU_POTION_GRAND_ARCANA_DRAUGHT.description": "Target player fills Arcana to max, gains [blue]{Energy}[/blue] [gold]Energy[/gold], fills their Grimoire with Rose, Gleam, and Aether Runes, and recites [blue]1[/blue] [gold]Woven Spell[/gold] that costs [blue]0[/blue] this turn."
+}

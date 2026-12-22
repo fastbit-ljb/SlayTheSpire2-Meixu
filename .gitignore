@@ -1,0 +1,29 @@
+# Build & binary outputs (distributed via GitHub Releases & Steam Workshop)
+bin/
+obj/
+Meixu.pck
+*.dll
+*.pdb
+*.user
+*.suo
+*.tmp
+__pycache__/
+*.pyc
+.vs/
+.idea/
+
+# Large binary art/audio assets (shipped inside compiled Meixu.pck in GitHub Releases)
+Meixu/images/
+Meixu/audio/
+Meixu/spine/meixu_witch.png
+
+# Local authoring workspaces, review captures, backups & scratch notes
+art-review/
+art-sources/
+art-staging/
+spine_character_v1/
+spine_character_v2/
+COLLAB.md
+MEMORY.md
+PLAN.md
+SPEC.md

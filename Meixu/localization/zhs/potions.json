@@ -1,0 +1,8 @@
+{
+  "MEIXU_POTION_STARLIGHT_TONIC.title": "星露药剂",
+  "MEIXU_POTION_STARLIGHT_TONIC.description": "使目标玩家获得[blue]{Arcana}[/blue]点秘能并抽[blue]{Cards}[/blue]张牌。",
+  "MEIXU_POTION_VENOM_ROSE_ELIXIR.title": "毒蔷甘露",
+  "MEIXU_POTION_VENOM_ROSE_ELIXIR.description": "给予所有敌人[blue]{PoisonPower}[/blue]层[gold]中毒[/gold]、[blue]{VulnerablePower}[/blue]层[gold]易伤[/gold]和[blue]{WeakPower}[/blue]层[gold]虚弱[/gold]。",
+  "MEIXU_POTION_GRAND_ARCANA_DRAUGHT.title": "秘能圣饮",
+  "MEIXU_POTION_GRAND_ARCANA_DRAUGHT.description": "使目标玩家补满秘能并获得[blue]{Energy}[/blue]点[gold]能量[/gold]，按蔷薇、星芒、秘流填满魔导书并立即咏唱[blue]1[/blue]张本回合耗费为[blue]0[/blue]的[gold]编织法术[/gold]。"
+}

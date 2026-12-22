@@ -1,0 +1,171 @@
+using Meixu.Audio;
+using Meixu.Cards;
+using Meixu.Character;
+using Meixu.Events;
+using Meixu.Hextech;
+using Meixu.Mechanics;
+using Meixu.Multiplayer;
+using Meixu.Potions;
+using Meixu.Powers;
+using Meixu.Relics;
+using Meixu.Visuals;
+using STS2RitsuLib;
+using STS2RitsuLib.Lifecycle;
+
+namespace Meixu;
+
+public static partial class MainFile
+{
+    static partial void RegisterContent()
+    {
+        MeixuArcana.Register();
+        MeixuBgSwitcher.Register();
+        MeixuSpineVisuals.Register();
+        MeixuTransitionVfx.Register();
+        MeixuRestSiteAnim.Register();
+        MeixuAudio.Register();
+        MeixuHextechBridge.Register();
+        MeixuReactionWheel.Register();
+        RitsuLibFramework.SubscribeLifecycle<CombatEndedEvent>(_ => MeixuVfx.CleanupCombat());
+
+        RitsuLibFramework.CreateContentPack(ModId)
+            .Character<MeixuCharacter>(character => character
+                .AddStartingCard<MeixuStrike>(4, order: 10)
+                .AddStartingCard<MeixuDefend>(4, order: 20)
+                .AddStartingCard<RoseInscription>(1, order: 30)
+                .AddStartingCard<ReciteVerse>(1, order: 40)
+                .AddStartingRelic<FamiliarSatchel>(1, order: 0))
+            .Card<MeixuCardPool, MeixuStrike>()
+            .Card<MeixuCardPool, MeixuDefend>()
+            .Card<MeixuCardPool, RoseInscription>()
+            .Card<MeixuCardPool, ReciteVerse>()
+            .Card<MeixuCardPool, ThornStarbolt>()
+            .Card<MeixuCardPool, BroomstickSweep>()
+            .Card<MeixuCardPool, CrimsonMantle>()
+            .Card<MeixuCardPool, AlchemicalInfusion>()
+            .Card<MeixuCardPool, AstralSurge>()
+            .Card<MeixuCardPool, RoseJudgment>()
+            .Card<MeixuCardPool, GrimoireResonance>()
+            .Card<MeixuCardPool, PentagramSeal>()
+            .Card<MeixuCardPool, WovenSpell>()
+            .Card<MeixuCardPool, RoseDart>()
+            .Card<MeixuCardPool, FamiliarPounce>()
+            .Card<MeixuCardPool, PetalVolley>()
+            .Card<MeixuCardPool, StarlightSlash>()
+            .Card<MeixuCardPool, WitchHatWard>()
+            .Card<MeixuCardPool, FamiliarFetch>()
+            .Card<MeixuCardPool, QuillFlourish>()
+            .Card<MeixuCardPool, AlchemyBrew>()
+            .Card<MeixuCardPool, ArcanaBeam>()
+            .Card<MeixuCardPool, InvertVerse>()
+            .Card<MeixuCardPool, ThornGarden>()
+            .Card<MeixuCardPool, CrimsonStarfall>()
+            .Card<MeixuCardPool, RoseNote>()
+            .Card<MeixuCardPool, RoseBlade>()
+            .Card<MeixuCardPool, VenomRose>()
+            .Card<MeixuCardPool, BroomDive>()
+            .Card<MeixuCardPool, QuickCast>()
+            .Card<MeixuCardPool, GleamPulse>()
+            .Card<MeixuCardPool, ThornLash>()
+            .Card<MeixuCardPool, ArcanaWard>()
+            .Card<MeixuCardPool, BottledStarlight>()
+            .Card<MeixuCardPool, CatMortar>()
+            .Card<MeixuCardPool, PrologueScribe>()
+            .Card<MeixuCardPool, StardustTwirl>()
+            .Card<MeixuCardPool, ManaAegis>()
+            .Card<MeixuCardPool, FamiliarPatrol>()
+            .Card<MeixuCardPool, BloomingVenom>()
+            .Card<MeixuCardPool, StarlightCannon>()
+            .Card<MeixuCardPool, RapidReweave>()
+            .Card<MeixuCardPool, RoseBarrage>()
+            .Card<MeixuCardPool, CrimsonBrier>()
+            .Card<MeixuCardPool, BriarBurst>()
+            .Card<MeixuCardPool, VenomCatalyst>()
+            .Card<MeixuCardPool, NightshadePetal>()
+            .Card<MeixuCardPool, CatnipChorus>()
+            .Card<MeixuCardPool, AetherLens>()
+            .Card<MeixuCardPool, VerseEcho>()
+            .Card<MeixuCardPool, MoonlitCadence>()
+            .Card<MeixuCardPool, ArcanaConduit>()
+            .Card<MeixuCardPool, ThornAura>()
+            .Card<MeixuCardPool, FamiliarDelivery>()
+            .Card<MeixuCardPool, StarlightParry>()
+            .Card<MeixuCardPool, CrimsonReprieve>()
+            .Card<MeixuCardPool, AlchemistFlask>()
+            .Card<MeixuCardPool, GrimoireBookmark>()
+            .Card<MeixuCardPool, WitchCackle>()
+            .Card<MeixuCardPool, PetalCyclone>()
+            .Card<MeixuCardPool, GrandGrimoire>()
+            .Card<MeixuCardPool, ArcanaAscension>()
+            .Card<MeixuCardPool, QueenOfThorns>()
+            .Card<MeixuCardPool, VenomousBloom>()
+            .Card<MeixuCardPool, FamiliarSymphony>()
+            .Card<MeixuCardPool, RoseApocalypse>()
+            .Card<MeixuCardPool, SupernovaGrimoire>()
+            .Card<MeixuCardPool, AstralSovereign>()
+            .Card<MeixuCardPool, CrimsonCataclysm>()
+            .Card<MeixuCardPool, EternalBriar>()
+            .Card<MeixuCardPool, PlagueRose>()
+            .Card<MeixuCardPool, StarlightMirage>()
+            .Card<MeixuCardPool, FamiliarStampede>()
+            .Card<MeixuCardPool, GrimoireOverclock>()
+            .Card<MeixuCardPool, PrismRift>()
+            .Card<MeixuCardPool, TwilightWaltz>()
+            .Card<MeixuCardPool, RoseExecution>()
+            .Card<MeixuCardPool, CelestialSanctum>()
+            .Card<MeixuCardPool, VenomousWaltz>()
+            .Card<MeixuCardPool, StarlightOmnibus>()
+            .Card<MeixuCardPool, AetherTempest>()
+            .Card<MeixuCardPool, BroomstickComet>()
+            .Card<MeixuCardPool, CrimsonFinale>()
+            .Card<MeixuCardPool, AstralGrimoire>()
+            .Card<MeixuCardPool, StarlightCanopy>()
+            .Card<MeixuCardPool, SharedGrimoire>()
+            .Card<MeixuCardPool, RoseBanner>()
+            .Card<MeixuCardPool, ChorusOfFamiliars>()
+            .Card<MeixuCardPool, CrimsonPact>()
+            .Card<MeixuCardPool, ChainArc>()
+            .Card<MeixuCardPool, StormConduit>()
+            .Card<MeixuCardPool, AstralThunderbolt>()
+            .Card<MeixuCardPool, PetalVow>()
+            .Card<MeixuCardPool, HeartflutterEmbrace>()
+            .Card<MeixuCardPool, BunnyEarMischief>()
+            .Card<MeixuCardPool, CheekPinchSmile>()
+            .ArchaicToothTranscendence<RoseInscription, CrimsonFinale>()
+            .DustyTomeCard<MeixuCharacter, AstralGrimoire>()
+            .Relic<MeixuRelicPool, FamiliarSatchel>()
+            .Relic<MeixuRelicPool, StarlightSatchel>()
+            .Relic<MeixuRelicPool, RoseWaxSeal>()
+            .Relic<MeixuRelicPool, SilverQuill>()
+            .Relic<MeixuRelicPool, ThornBrooch>()
+            .Relic<MeixuRelicPool, VenomVialPendant>()
+            .Relic<MeixuRelicPool, PrismAstrolabe>()
+            .Relic<MeixuRelicPool, CrimsonDiadem>()
+            .Relic<MeixuRelicPool, WitchsCatBell>()
+            .TouchOfOrobasRefinement<FamiliarSatchel, StarlightSatchel>()
+            .Potion<MeixuPotionPool, StarlightTonic>()
+            .Potion<MeixuPotionPool, VenomRoseElixir>()
+            .Potion<MeixuPotionPool, GrandArcanaDraught>()
+            .Power<GrimoireResonancePower>()
+            .Power<ManaAegisPower>()
+            .Power<FamiliarPatrolPower>()
+            .Power<BloomingVenomPower>()
+            .Power<MoonlitCadencePower>()
+            .Power<ArcanaConduitPower>()
+            .Power<ThornAuraPower>()
+            .Power<FamiliarDeliveryPower>()
+            .Power<GrandGrimoirePower>()
+            .Power<ArcanaAscensionPower>()
+            .Power<QueenOfThornsPower>()
+            .Power<VenomousBloomPower>()
+            .Power<FamiliarSymphonyPower>()
+            .Power<AstralGrimoirePower>()
+            .Power<StormConduitPower>()
+            .Power<HeartflutterEmbracePower>()
+            .SharedEvent<BlossomVow>()
+            .SharedEvent<HeartflutterMoment>()
+            .SharedEvent<BunnyEarPrank>()
+            .SharedEvent<CheekPinchTease>()
+            .Apply();
+    }
+}

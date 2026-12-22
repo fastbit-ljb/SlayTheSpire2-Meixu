@@ -1,0 +1,68 @@
+meixu_witch.png
+size:2048,960
+filter:MipMapLinearLinear,Linear
+pma:false
+cape_back
+  bounds:4,4,625,507
+head_hat_base
+  bounds:633,4,477,376
+leg_r_full
+  bounds:1114,4,168,365
+leg_l_full
+  bounds:1286,4,113,352
+torso_dress
+  bounds:1403,4,311,340
+hair_back
+  bounds:4,515,470,315
+skirt_back
+  bounds:478,515,349,281
+familiar
+  bounds:831,515,147,156
+wand
+  bounds:982,515,115,154
+shoulder_cap_r
+  bounds:1101,515,142,145
+bangs_front
+  bounds:1247,515,191,137
+grimoire
+  bounds:1442,515,166,128
+arm_r_full
+  bounds:1612,515,215,119
+hip_bow
+  bounds:1831,515,87,96
+arm_l_full
+  bounds:4,834,165,84
+hair_curl_l_front
+  bounds:173,834,38,84
+fx_shadow
+  bounds:215,834,260,80
+hand_r_fingers_front
+  bounds:479,834,36,51
+eyes_half
+  bounds:519,834,145,46
+hand_l_fingers_front
+  bounds:668,834,58,46
+eyes_open
+  bounds:730,834,140,42
+eye_whites_open
+  bounds:874,834,120,35
+eyes_wince
+  bounds:998,834,128,31
+iris_r
+  bounds:1130,834,29,30
+iris_l
+  bounds:1163,834,28,29
+eye_whites_half
+  bounds:1195,834,119,24
+eyes_closed_smile
+  bounds:1318,834,142,20
+mouth_chant
+  bounds:1464,834,22,19
+eyes_closed_calm
+  bounds:1490,834,142,18
+mouth_happy
+  bounds:1636,834,28,17
+mouth_smile
+  bounds:1668,834,31,16
+mouth_wince
+  bounds:1703,834,27,14
