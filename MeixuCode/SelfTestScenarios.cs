@@ -2224,6 +2224,35 @@ internal static partial class SelfTestScenarios
                 t.Proof(bodyRestored,
                     $"revive reversal expected=bodyVisible+vfxCleared observed=bodyVisible:{meixuNode.Visuals?.Body?.Visible} vfxActive:{MeixuDeathRoseVfx.IsActiveOn(meixuNode)}");
 
+                // 5. Verify BGM settings toggle logic & RitsuLib ModSettings page registration
+                bool origCombatBgm = MeixuAudio.PlayCombatBgm;
+                bool origBossMute = MeixuAudio.MuteDuringBossCombat;
+                bool origNonCombatBgm = MeixuAudio.PlayNonCombatRunBgm;
+                try
+                {
+                    bool pageRegistered = STS2RitsuLib.Settings.ModSettingsRegistry.TryGetPage(
+                        MainFile.ModId, "meixu_audio_settings", out _);
+                    MeixuAudio.SetPlayCombatBgm(false);
+                    MeixuAudio.SetPlayNonCombatRunBgm(true);
+                    bool combatOffOk = !MeixuAudio.ShouldPlayDuringRun(inCombat: true, isBossCombat: false)
+                        && !MeixuAudio.ShouldPlayDuringRun(inCombat: true, isBossCombat: true)
+                        && MeixuAudio.ShouldPlayDuringRun(inCombat: false, isBossCombat: false);
+
+                    MeixuAudio.SetPlayCombatBgm(true);
+                    MeixuAudio.SetMuteDuringBossCombat(true);
+                    bool bossMuteOk = MeixuAudio.ShouldPlayDuringRun(inCombat: true, isBossCombat: false)
+                        && !MeixuAudio.ShouldPlayDuringRun(inCombat: true, isBossCombat: true);
+
+                    t.Proof(pageRegistered && combatOffOk && bossMuteOk,
+                        $"bgm settings expected=page+combatOff+bossMute observed=page:{pageRegistered} combatOff:{combatOffOk} bossMute:{bossMuteOk}");
+                }
+                finally
+                {
+                    MeixuAudio.SetPlayCombatBgm(origCombatBgm);
+                    MeixuAudio.SetMuteDuringBossCombat(origBossMute);
+                    MeixuAudio.SetPlayNonCombatRunBgm(origNonCombatBgm);
+                }
+
                 await WaitCardVfxIdleAsync();
             }
             finally

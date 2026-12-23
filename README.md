@@ -43,7 +43,7 @@
 直接订阅 [Steam Workshop #3859384550](https://steamcommunity.com/sharedfiles/filedetails/?id=3859384550) 并同时订阅前置库 `STS2-RitsuLib`（`3747602295`）。
 
 ### 方式二：GitHub Release 手动安装
-1. 前往 [**Releases**](https://github.com/fastbit-ljb/SlayTheSpire2-Meixu/releases/latest) 下载最新的 `Meixu_v0.8.0_Release.zip`。
+1. 前往 [**Releases**](https://github.com/fastbit-ljb/SlayTheSpire2-Meixu/releases/latest) 下载最新的 `Meixu_v0.8.1_Release.zip`。
 2. 确保游戏已安装 **STS2-RitsuLib（>= 0.6.22）**。
 3. 解压后将 **`Meixu`** 文件夹放入 `<Slay the Spire 2>/mods/`，结构如下：
    ```text
@@ -153,7 +153,10 @@ MeixuCode/
 
 ## 📋 更新记录 / Changelog
 
-### `v0.8.0` (Latest)
+### `v0.8.1` (Latest)
+- **新增战斗与全局 BGM 独立开关（RitsuLib 模组设置 + 选人抽屉快捷入口）**：在主菜单或战斗暂停菜单进入「模组设置 → 玫叙 / Meixu」可随时实时开关 **战斗时播放玫叙专属音乐**、**Boss 战使用原版或模组音乐**、**非战斗房间播放玫叙音乐**、**选人界面预览玫叙音乐**，持久化保存且不覆盖原版 Boss 或其他模组 BGM；选人左侧 `≡` 抽屉同步提供战斗音乐快捷开关。
+
+### `v0.8.0`
 - **选人「≡」抽屉新增「战斗形象」切换与实时交互预览**：支持在「Q 版帧动画（1/2）」与「魔女骨骼动画（2/2）」之间自由切换并持久化，展开抽屉右侧同步展示可点击轮播动作的实时预览卡片。
 - **原生 Spine 4.2 魔女骨骼战斗动画（83 骨 / 42 物理 / 13 动作）**：完整接入原版状态机及大招升空、护盾、使魔指令、胜利专属动作；通过护边锐化 Lanczos Mipmap + `LinearWithMipmapsAnisotropic` 消除缩小锯齿，并校准战斗缩放至 `0.62×`。
 - **死亡「化作玫瑰花瓣落地」消散特效**：死亡时全身沿绯红金光波纹分解为 96 片单瓣玫瑰花瓣 + 6 朵小玫瑰 + 24 颗金红微尘，飘落并永久停留在脚下草地（不遮挡血条）；多人复活平滑逆向复原。

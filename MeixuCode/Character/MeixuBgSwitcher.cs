@@ -1,5 +1,6 @@
 using System;
 using Godot;
+using Meixu.Audio;
 using Meixu.Visuals;
 using MegaCrit.Sts2.Core.Bindings.MegaSpine;
 using MegaCrit.Sts2.Core.Localization;
@@ -32,7 +33,7 @@ internal static class MeixuBgSwitcher
 
     private const float HandleSize = 64f;
     private const float DrawerWidth = 420f;
-    private const float DrawerHeight = 468f;
+    private const float DrawerHeight = 520f;
     private const float PreviewGap = 14f;
     private const float PreviewWidth = 316f;
     private const float PreviewHeight = 392f;
@@ -206,6 +207,9 @@ internal static class MeixuBgSwitcher
         private readonly Label _chibiStateLabel;
         private readonly Label _spineStateLabel;
 
+        private readonly Button _optionCombatBgm;
+        private readonly Label _combatBgmStateLabel;
+
         private bool _useWorkshop;
         private bool _useSpine;
         private bool _isOpen;
@@ -246,6 +250,9 @@ internal static class MeixuBgSwitcher
             _chibiStateLabel = CreateLabel(string.Empty, 15, TextMuted);
             _spineStateLabel = CreateLabel(string.Empty, 15, TextMuted);
 
+            _optionCombatBgm = new Button { Name = "OptionCombatBgm", FocusMode = Control.FocusModeEnum.None };
+            _combatBgmStateLabel = CreateLabel(string.Empty, 15, TextMuted);
+
             _useWorkshop = LoadUseWorkshop();
             _useSpine = LoadUseSpineModel();
         }
@@ -256,12 +263,12 @@ internal static class MeixuBgSwitcher
             _root.ZIndex = MenuZIndex;
             _root.Visible = false;
 
-            // Left-center edge anchor matching CZN Chizuru's CharacterSelectSettingsMenu
+            // Left-center edge anchor (shifted slightly up so expanded drawer clears bottom-left Back button)
             _root.SetAnchorsPreset(Control.LayoutPreset.CenterLeft, false);
             _root.OffsetLeft = 0f;
             _root.OffsetRight = HandleSize + DrawerWidth + PreviewGap + PreviewWidth;
-            _root.OffsetTop = -DrawerHeight / 2f;
-            _root.OffsetBottom = DrawerHeight / 2f;
+            _root.OffsetTop = -DrawerHeight / 2f - 48f;
+            _root.OffsetBottom = DrawerHeight / 2f - 48f;
 
             BuildUi();
 
@@ -291,10 +298,10 @@ internal static class MeixuBgSwitcher
 
             var margin = new MarginContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
             foreach (string side in new[] { "left", "top", "right", "bottom" })
-                margin.AddThemeConstantOverride("margin_" + side, 16);
+                margin.AddThemeConstantOverride("margin_" + side, 14);
 
             var column = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-            column.AddThemeConstantOverride("separation", 10);
+            column.AddThemeConstantOverride("separation", 8);
 
             // Header row: title + close button
             var header = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -357,6 +364,24 @@ internal static class MeixuBgSwitcher
                 _spineStateLabel,
                 () => SelectCombatModel(useSpine: true));
             column.AddChild(_optionSpine);
+
+            var divider2 = new ColorRect
+            {
+                Color = DividerColor,
+                CustomMinimumSize = new Vector2(0f, 1f),
+                MouseFilter = Control.MouseFilterEnum.Ignore,
+            };
+            column.AddChild(divider2);
+
+            // Section 3: Combat BGM Quick Toggle (synced with RitsuLib Mod Settings)
+            column.AddChild(CreateSectionHeader(ResolveText("MEIXU_BG_SECTION_AUDIO.title", "音乐设置")));
+
+            ConfigureOptionButton(
+                _optionCombatBgm,
+                ResolveText("MEIXU_SETTINGS_COMBAT_BGM.title", "战斗时播放玫叙专属音乐"),
+                _combatBgmStateLabel,
+                ToggleCombatBgm);
+            column.AddChild(_optionCombatBgm);
 
             margin.AddChild(column);
             _drawer.AddChild(margin);
@@ -439,18 +464,18 @@ internal static class MeixuBgSwitcher
 
         private void ConfigureOptionButton(Button button, string titleText, Label stateLabel, Action onClick)
         {
-            button.CustomMinimumSize = new Vector2(0f, 56f);
+            button.CustomMinimumSize = new Vector2(0f, 50f);
             button.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
 
             var row = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
             row.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
             row.OffsetLeft = 16f;
             row.OffsetRight = -16f;
-            row.OffsetTop = 6f;
-            row.OffsetBottom = -6f;
+            row.OffsetTop = 5f;
+            row.OffsetBottom = -5f;
             row.AddThemeConstantOverride("separation", 10);
 
-            var titleLabel = CreateLabel(titleText, 17, TextPrimary);
+            var titleLabel = CreateLabel(titleText, 16, TextPrimary);
             titleLabel.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             titleLabel.VerticalAlignment = VerticalAlignment.Center;
             row.AddChild(titleLabel);
@@ -529,6 +554,14 @@ internal static class MeixuBgSwitcher
                 $"[T2MOD-SELFTEST] MeixuCharacterSelectMenu combatModel: spine={_useSpine}");
         }
 
+        private void ToggleCombatBgm()
+        {
+            MeixuAudio.SetPlayCombatBgm(!MeixuAudio.PlayCombatBgm);
+            RefreshOptionVisuals();
+            MainFile.Logger.Info(
+                $"[T2MOD-SELFTEST] MeixuCharacterSelectMenu combatBgm={MeixuAudio.PlayCombatBgm}");
+        }
+
         private void SetOpen(bool open)
         {
             _isOpen = open;
@@ -541,6 +574,7 @@ internal static class MeixuBgSwitcher
 
             if (open && _root.Visible)
             {
+                RefreshOptionVisuals();
                 RebuildPreviewContent();
                 StartPreviewTick();
             }
@@ -784,6 +818,13 @@ internal static class MeixuBgSwitcher
             _spineStateLabel.AddThemeColorOverride("font_color", _useSpine ? BorderGold : TextMuted);
             StyleOptionButton(_optionChibi, selected: !_useSpine);
             StyleOptionButton(_optionSpine, selected: _useSpine);
+
+            bool combatBgmOn = MeixuAudio.PlayCombatBgm;
+            string onTag = ResolveText("MEIXU_TOGGLE_ON.title", "开启");
+            string offTag = ResolveText("MEIXU_TOGGLE_OFF.title", "关闭");
+            _combatBgmStateLabel.Text = combatBgmOn ? onTag : offTag;
+            _combatBgmStateLabel.AddThemeColorOverride("font_color", combatBgmOn ? BorderGold : TextMuted);
+            StyleOptionButton(_optionCombatBgm, selected: combatBgmOn);
 
             _drawer.Visible = _isOpen;
             _previewCard.Visible = _isOpen;

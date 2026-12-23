@@ -4,13 +4,24 @@ using Meixu.Character;
 using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Helpers;
 using MegaCrit.Sts2.Core.Nodes.Screens.CharacterSelect;
+using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Runs;
 using MegaCrit.Sts2.Core.Saves;
 using STS2RitsuLib;
 using STS2RitsuLib.Audio;
 using STS2RitsuLib.Scaffolding.Godot.NodeAttachments;
+using STS2RitsuLib.Settings;
+using STS2RitsuLib.Utils.Persistence;
 
 namespace Meixu.Audio;
+
+public sealed class MeixuAudioSettingsData
+{
+    public bool PlayCombatBgm { get; set; } = true;
+    public bool MuteDuringBossCombat { get; set; } = false;
+    public bool PlayNonCombatRunBgm { get; set; } = true;
+    public bool PlayCharSelectBgm { get; set; } = true;
+}
 
 /// <summary>
 /// Standalone streaming BGM &amp; SFX helper for Meixu (玫叙).
@@ -18,6 +29,8 @@ namespace Meixu.Audio;
 /// through RitsuLib's FMOD streaming music API without interrupting playback across rooms.
 /// Mutes/pauses only the vanilla "bus:/master/music" bus so NRunMusicController, Act banks,
 /// and campfire/room ambience stay completely intact (avoids Rest Site 0xC0000005 crash).
+/// Exposes persistent toggles in RitsuLib's Mod Settings menu (main menu &amp; in-run/combat pause menu)
+/// so players can turn off combat BGM, preserve Boss BGM, or disable custom BGM anytime.
 /// Zero custom Godot Node subclasses; safe to register via a single MeixuAudio.Register() call.
 /// </summary>
 internal static class MeixuAudio
@@ -34,6 +47,8 @@ internal static class MeixuAudio
     public const string ThunderClapSfxPath = "res://Meixu/audio/meixu_thunder_clap.wav";
     public const string UltimateBloomSfxPath = "res://Meixu/audio/meixu_ultimate_bloom.wav";
     public const string AttachmentId = "meixu_char_select_audio";
+    private const string AudioPrefsKey = "audio_prefs";
+    private const string SettingsPageId = "meixu_audio_settings";
     private const string MusicBusPath = "bus:/master/music";
     private static readonly StringName IsPlayingMethod = new("is_playing");
 
@@ -50,7 +65,9 @@ internal static class MeixuAudio
     }
 
     private static bool _registered;
-    private static BgmMode _bgmMode = BgmMode.FullRun;
+    private static bool _playCombatBgm = true;
+    private static bool _muteDuringBossCombat;
+    private static bool _playNonCombatRunBgm = true;
     private static bool _charSelectPreviewEnabled = true;
 
     private static AudioMusicHandle? _activeHandle;
@@ -58,35 +75,62 @@ internal static class MeixuAudio
     private static bool _vanillaMusicMuted;
     private static bool _isCharSelectPreviewActive;
     private static bool _isInCombat;
+    private static bool _isInBossCombat;
     private static float _fadeMix;
     private static float _pollAccum;
     private static SceneTree? _boundTree;
     private static Action? _tickCallback;
 
-    public static BgmMode CurrentBgmMode => _bgmMode;
+    public static bool PlayCombatBgm => _playCombatBgm;
+    public static bool MuteDuringBossCombat => _muteDuringBossCombat;
+    public static bool PlayNonCombatRunBgm => _playNonCombatRunBgm;
     public static bool CharSelectPreviewEnabled => _charSelectPreviewEnabled;
 
-    /// <summary>Changes BGM playback mode (safe to wire into a future settings toggle).</summary>
+    public static BgmMode CurrentBgmMode =>
+        _playCombatBgm && _playNonCombatRunBgm ? BgmMode.FullRun
+        : _playCombatBgm ? BgmMode.CombatOnly
+        : BgmMode.Disabled;
+
+    /// <summary>Changes BGM playback mode (persisted &amp; applied immediately).</summary>
     public static void SetBgmMode(BgmMode mode)
     {
-        _bgmMode = mode;
-        if (!_registered)
-            return;
-
-        if (RunManager.Instance.IsInProgress)
-        {
-            var runState = RunManager.Instance.DebugOnlyGetState();
-            if (IsLocalPlayerMeixu(runState) && ShouldPlayDuringRun(_isInCombat))
-                EnsurePlaying(preserveFade: false);
-            else if (!_isCharSelectPreviewActive)
-                RequestStop();
-        }
+        bool combat = mode is BgmMode.FullRun or BgmMode.CombatOnly;
+        bool nonCombat = mode == BgmMode.FullRun;
+        _playCombatBgm = combat;
+        _playNonCombatRunBgm = nonCombat;
+        SaveAudioSettings();
+        RefreshActivePlayback();
     }
 
-    /// <summary>Enables or disables the Character Select screen theme preview.</summary>
+    /// <summary>Enables or disables Meixu custom BGM during battles (persisted &amp; applied immediately).</summary>
+    public static void SetPlayCombatBgm(bool enabled)
+    {
+        _playCombatBgm = enabled;
+        SaveAudioSettings();
+        RefreshActivePlayback();
+    }
+
+    /// <summary>When enabled, pauses Meixu BGM in Boss combats so Boss/custom Boss BGM plays instead.</summary>
+    public static void SetMuteDuringBossCombat(bool muted)
+    {
+        _muteDuringBossCombat = muted;
+        SaveAudioSettings();
+        RefreshActivePlayback();
+    }
+
+    /// <summary>Enables or disables Meixu custom BGM in non-combat rooms (map/shop/rest/events).</summary>
+    public static void SetPlayNonCombatRunBgm(bool enabled)
+    {
+        _playNonCombatRunBgm = enabled;
+        SaveAudioSettings();
+        RefreshActivePlayback();
+    }
+
+    /// <summary>Enables or disables the Character Select screen theme preview (persisted &amp; applied immediately).</summary>
     public static void SetCharSelectPreviewEnabled(bool enabled)
     {
         _charSelectPreviewEnabled = enabled;
+        SaveAudioSettings();
         if (!enabled && _isCharSelectPreviewActive && !RunManager.Instance.IsInProgress)
         {
             _isCharSelectPreviewActive = false;
@@ -100,6 +144,8 @@ internal static class MeixuAudio
         if (_registered)
             return;
         _registered = true;
+
+        RegisterPersistenceAndModSettings();
 
         try
         {
@@ -131,24 +177,188 @@ internal static class MeixuAudio
         RitsuLibFramework.SubscribeLifecycle<RunLoadedEvent>(evt => OnRunOrRoomRefresh(evt.RunState));
         RitsuLibFramework.SubscribeLifecycle<RoomEnteredEvent>(evt =>
         {
-            _isInCombat = false;
+            _isInCombat = evt.Room is CombatRoom;
+            _isInBossCombat = evt.Room is { RoomType: RoomType.Boss };
             OnRunOrRoomRefresh(evt.RunState);
         });
         RitsuLibFramework.SubscribeLifecycle<CombatStartingEvent>(evt =>
         {
             _isInCombat = true;
+            _isInBossCombat = IsBossRoom(evt.RunState);
             TryPreloadCombatSfx();
             OnRunOrRoomRefresh(evt.RunState);
         });
         RitsuLibFramework.SubscribeLifecycle<CombatEndedEvent>(_ =>
         {
             _isInCombat = false;
-            if (_bgmMode == BgmMode.CombatOnly && !_isCharSelectPreviewActive)
-                RequestStop();
+            _isInBossCombat = false;
+            RefreshActivePlayback();
         });
         RitsuLibFramework.SubscribeLifecycle<RunEndedEvent>(_ => OnRunExit());
         RitsuLibFramework.SubscribeLifecycle<RunCleaningUpEvent>(_ => OnRunExit());
     }
+
+    private static void RegisterPersistenceAndModSettings()
+    {
+        try
+        {
+            var store = RitsuLibFramework.GetDataStore(MainFile.ModId);
+            using (store.BeginRegistrationScope())
+            {
+                store.Register<MeixuAudioSettingsData>(
+                    AudioPrefsKey,
+                    "audio_prefs.json",
+                    SaveScope.Global,
+                    defaultFactory: static () => new MeixuAudioSettingsData(),
+                    autoCreateIfMissing: true);
+            }
+
+            var loaded = store.Get<MeixuAudioSettingsData>(AudioPrefsKey);
+            if (loaded is not null)
+            {
+                _playCombatBgm = loaded.PlayCombatBgm;
+                _muteDuringBossCombat = loaded.MuteDuringBossCombat;
+                _playNonCombatRunBgm = loaded.PlayNonCombatRunBgm;
+                _charSelectPreviewEnabled = loaded.PlayCharSelectBgm;
+            }
+        }
+        catch (Exception ex)
+        {
+            MainFile.Logger.Warn($"[MeixuAudio] Failed to register audio_prefs store: {ex.Message}");
+        }
+
+        try
+        {
+            var combatBgmBinding = ModSettingsBindings.Callback(
+                MainFile.ModId,
+                AudioPrefsKey,
+                read: static () => _playCombatBgm,
+                write: static v =>
+                {
+                    _playCombatBgm = v;
+                    RefreshActivePlayback();
+                },
+                save: SaveAudioSettings,
+                scope: SaveScope.Global);
+
+            var bossMuteBinding = ModSettingsBindings.Callback(
+                MainFile.ModId,
+                AudioPrefsKey,
+                read: static () => _muteDuringBossCombat,
+                write: static v =>
+                {
+                    _muteDuringBossCombat = v;
+                    RefreshActivePlayback();
+                },
+                save: SaveAudioSettings,
+                scope: SaveScope.Global);
+
+            var nonCombatBgmBinding = ModSettingsBindings.Callback(
+                MainFile.ModId,
+                AudioPrefsKey,
+                read: static () => _playNonCombatRunBgm,
+                write: static v =>
+                {
+                    _playNonCombatRunBgm = v;
+                    RefreshActivePlayback();
+                },
+                save: SaveAudioSettings,
+                scope: SaveScope.Global);
+
+            var charSelectBgmBinding = ModSettingsBindings.Callback(
+                MainFile.ModId,
+                AudioPrefsKey,
+                read: static () => _charSelectPreviewEnabled,
+                write: static v =>
+                {
+                    _charSelectPreviewEnabled = v;
+                    if (!v && _isCharSelectPreviewActive && !RunManager.Instance.IsInProgress)
+                    {
+                        _isCharSelectPreviewActive = false;
+                        RequestStop();
+                    }
+                },
+                save: SaveAudioSettings,
+                scope: SaveScope.Global);
+
+            RitsuLibFramework.RegisterModSettings(
+                MainFile.ModId,
+                page => page
+                    .WithModDisplayName(LocText("MEIXU_SETTINGS_MOD_NAME.title", "玫叙 / Meixu"))
+                    .WithTitle(LocText("MEIXU_SETTINGS_AUDIO_PAGE.title", "玫叙音乐设置"))
+                    .WithDescription(LocText("MEIXU_SETTINGS_AUDIO_PAGE.description", "控制玫叙专属背景音乐《星辰泪》的播放范围，可随时切换并实时生效。"))
+                    .WithVisibleOnHostSurfaces(ModSettingsHostSurface.All)
+                    .AddSection("bgm", section => section
+                        .WithTitle(LocText("MEIXU_SETTINGS_BGM_SECTION.title", "背景音乐（BGM）"))
+                        .AddToggle(
+                            "play_combat_bgm",
+                            LocText("MEIXU_SETTINGS_COMBAT_BGM.title", "战斗时播放玫叙专属音乐"),
+                            combatBgmBinding,
+                            LocText("MEIXU_SETTINGS_COMBAT_BGM.description", "关闭后，战斗中将使用原版游戏或其他模组的战斗与Boss音乐。"))
+                        .AddToggle(
+                            "mute_boss_bgm",
+                            LocText("MEIXU_SETTINGS_BOSS_MUTE.title", "Boss战使用原版或模组音乐"),
+                            bossMuteBinding,
+                            LocText("MEIXU_SETTINGS_BOSS_MUTE.description", "开启后，进入Boss战时自动暂停玫叙BGM，播放原版或其他模组的Boss音乐。"),
+                            visibleWhen: static () => _playCombatBgm)
+                        .AddToggle(
+                            "play_non_combat_bgm",
+                            LocText("MEIXU_SETTINGS_NONCOMBAT_BGM.title", "非战斗房间播放玫叙音乐"),
+                            nonCombatBgmBinding,
+                            LocText("MEIXU_SETTINGS_NONCOMBAT_BGM.description", "在地图、商店、事件与篝火房间播放玫叙BGM；关闭后使用原版房间音乐。"))
+                        .AddToggle(
+                            "play_char_select_bgm",
+                            LocText("MEIXU_SETTINGS_SELECT_BGM.title", "选人界面预览玫叙音乐"),
+                            charSelectBgmBinding,
+                            LocText("MEIXU_SETTINGS_SELECT_BGM.description", "在角色选择界面选中玫叙时播放主题曲预览。"))),
+                SettingsPageId);
+        }
+        catch (Exception ex)
+        {
+            MainFile.Logger.Warn($"[MeixuAudio] Failed to register RitsuLib ModSettings page: {ex.Message}");
+        }
+    }
+
+    private static ModSettingsText LocText(string key, string fallback) =>
+        ModSettingsText.LocString("static_hover_tips", key, fallback);
+
+    private static void SaveAudioSettings()
+    {
+        try
+        {
+            var store = RitsuLibFramework.GetDataStore(MainFile.ModId);
+            store.Modify<MeixuAudioSettingsData>(AudioPrefsKey, data =>
+            {
+                data.PlayCombatBgm = _playCombatBgm;
+                data.MuteDuringBossCombat = _muteDuringBossCombat;
+                data.PlayNonCombatRunBgm = _playNonCombatRunBgm;
+                data.PlayCharSelectBgm = _charSelectPreviewEnabled;
+            });
+            store.Save(AudioPrefsKey);
+        }
+        catch (Exception ex)
+        {
+            MainFile.Logger.Warn($"[MeixuAudio] Failed to persist audio_prefs: {ex.Message}");
+        }
+    }
+
+    private static void RefreshActivePlayback()
+    {
+        if (!_registered)
+            return;
+
+        if (RunManager.Instance.IsInProgress)
+        {
+            var runState = RunManager.Instance.DebugOnlyGetState();
+            if (IsLocalPlayerMeixu(runState) && ShouldPlayDuringRun(_isInCombat, _isInBossCombat))
+                EnsurePlaying(preserveFade: _activeHandle is not null && _activeHandle.IsValid);
+            else if (!_isCharSelectPreviewActive)
+                RequestStop();
+        }
+    }
+
+    private static bool IsBossRoom(IRunState? runState) =>
+        runState?.CurrentRoom is { RoomType: RoomType.Boss };
 
     /// <summary>Reserved SFX helper obeying STS2 non-interactive and combat-ending guards.</summary>
     public static void PlayGuardedSfx(string eventPath, float volume = 1f)
@@ -189,6 +399,7 @@ internal static class MeixuAudio
         _wantPlaying = false;
         _isCharSelectPreviewActive = false;
         _isInCombat = false;
+        _isInBossCombat = false;
         _fadeMix = 0f;
         _pollAccum = 0f;
         ReleaseHandleImmediate();
@@ -202,7 +413,7 @@ internal static class MeixuAudio
     {
         _isCharSelectPreviewActive = false;
 
-        if (!IsLocalPlayerMeixu(runState) || !ShouldPlayDuringRun(_isInCombat))
+        if (!IsLocalPlayerMeixu(runState) || !ShouldPlayDuringRun(_isInCombat, _isInBossCombat))
         {
             if (_activeHandle is not null || _wantPlaying || _vanillaMusicMuted)
                 RequestStop();
@@ -215,6 +426,7 @@ internal static class MeixuAudio
     private static void OnRunExit()
     {
         _isInCombat = false;
+        _isInBossCombat = false;
         _isCharSelectPreviewActive = false;
         if (_activeHandle is not null || _wantPlaying || _vanillaMusicMuted)
             RequestStop();
@@ -506,12 +718,12 @@ internal static class MeixuAudio
         _tickCallback = null;
     }
 
-    private static bool ShouldPlayDuringRun(bool inCombat) => _bgmMode switch
+    internal static bool ShouldPlayDuringRun(bool inCombat, bool isBossCombat = false)
     {
-        BgmMode.FullRun => true,
-        BgmMode.CombatOnly => inCombat,
-        _ => false,
-    };
+        if (inCombat)
+            return _playCombatBgm && !(_muteDuringBossCombat && isBossCombat);
+        return _playNonCombatRunBgm;
+    }
 
     private static bool IsLocalPlayerMeixu(IRunState? runState)
     {
